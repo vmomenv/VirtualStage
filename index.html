@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060f" />
+  <meta name="description" content="VirtualStage 环形沉浸式虚拟演播厅 —— 基于 Three.js 的可交互 3D 会场。" />
+  <title>VirtualStage · 环形沉浸式虚拟演播厅</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071028'/%3E%3Cpath d='M32 32C40 16 56 18 56 32S40 48 32 32S8 16 8 32s16 16 24 0Z' fill='none' stroke='%2357e6ff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body data-view="front" data-mood="aurora">
+  <div id="stage-app">
+    <canvas id="venue-canvas" aria-label="VirtualStage 虚拟演播厅三维场景：环形舞台、曲面星空主屏、三位演讲者、环绕灯光桁架与弧形观众席"></canvas>
+    <div class="scene-vignette" aria-hidden="true"></div>
+    <div class="scene-grain" aria-hidden="true"></div>
+
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="VirtualStage 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 56" fill="none">
+            <defs>
+              <linearGradient id="brand-grad" x1="8" y1="8" x2="92" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#8ff4ff" />
+                <stop offset=".5" stop-color="#4aa8ff" />
+                <stop offset="1" stop-color="#9b7bff" />
+              </linearGradient>
+            </defs>
+            <path d="M50 28C63 7 91 9 91 28S63 49 50 28 9 7 9 28s28 21 41 0Z" stroke="url(#brand-grad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>VirtualStage</strong>
+          <small>VIRTUAL AUDITORIUM</small>
+        </span>
+      </a>
+
+      <nav class="view-switch glass" id="view-switch" aria-label="视角切换" style="--active:0">
+        <span class="switch-glider" aria-hidden="true"></span>
+        <button type="button" class="view-btn is-active" data-view="front" aria-pressed="true" title="正视图 (1)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="3" width="11.6" height="7.6" rx="1.6"/><path d="M5.4 14h5.2M8 10.6V14"/></svg>
+          <span>正视图</span><kbd>1</kbd>
+        </button>
+        <button type="button" class="view-btn" data-view="side" aria-pressed="false" title="侧视图 (2)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 13.6 8 2.8l5.2 10.8H2.8Z"/><path d="M8 2.8v10.8M5.4 8.3h5.2"/></svg>
+          <span>侧视图</span><kbd>2</kbd>
+        </button>
+        <button type="button" class="view-btn" data-view="top" aria-pressed="false" title="俯视图 (3)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 13.7 5.4v5.2L8 13.8 2.3 10.6V5.4L8 2.2Z"/><path d="M2.3 5.4 8 8.6l5.7-3.2M8 8.6v5.2"/></svg>
+          <span>俯视图</span><kbd>3</kbd>
+        </button>
+        <button type="button" class="view-btn" data-view="free" aria-pressed="false" title="自由视角 (4)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2"/><ellipse cx="8" cy="8" rx="6.3" ry="3.1" transform="rotate(-28 8 8)"/><circle cx="13.1" cy="4.2" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>自由视角</span><kbd>4</kbd>
+        </button>
+      </nav>
+
+      <div class="top-right">
+        <div class="live-chip glass" title="实时渲染中">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="live-word">LIVE</span>
+          <i aria-hidden="true"></i>
+          <span class="live-cn">虚拟演播厅</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 左下文案 -->
+    <section class="hero-panel" aria-label="会场介绍">
+      <p class="eyebrow"><span aria-hidden="true"></span>IMMERSIVE KEYNOTE VENUE · 2026</p>
+      <h1>让每一次登场，<br /><em>都置身星辰之间。</em></h1>
+      <p class="lede">环形沉浸式虚拟演播厅。曲面巨幕、环绕光束与三层升降舞台，为线上发布会打造影院级现场感。</p>
+      <ul class="stats" aria-label="会场数据">
+        <li><b>22<small>m</small></b><span>环形舞台直径</span></li>
+        <li><b>14<small>m</small></b><span>曲面 LED 主屏</span></li>
+        <li><b>420<small>座</small></b><span>三区弧形观众席</span></li>
+      </ul>
+    </section>
+
+    <!-- 右侧控制坞 -->
+    <aside class="control-dock glass" aria-label="场景控制">
+      <div class="dock-group">
+        <div class="dock-head"><span>灯光氛围</span><small>MOOD</small></div>
+        <div class="mood-row" role="group" aria-label="灯光氛围">
+          <button type="button" class="mood is-active" data-mood="aurora" aria-pressed="true" title="极光蓝 (L)">
+            <span class="swatch" style="--swatch:linear-gradient(135deg,#2f7dff 0%,#38e8ff 100%)"></span><em>极光蓝</em>
+          </button>
+          <button type="button" class="mood" data-mood="nebula" aria-pressed="false" title="星云紫 (L)">
+            <span class="swatch" style="--swatch:linear-gradient(135deg,#7b4dff 0%,#f472d0 100%)"></span><em>星云紫</em>
+          </button>
+          <button type="button" class="mood" data-mood="glacier" aria-pressed="false" title="冰海青 (L)">
+            <span class="swatch" style="--swatch:linear-gradient(135deg,#1398d8 0%,#7cf5e6 100%)"></span><em>冰海青</em>
+          </button>
+        </div>
+      </div>
+      <div class="dock-divider" aria-hidden="true"></div>
+      <div class="dock-actions">
+        <button type="button" class="dock-btn" id="btn-tour" aria-pressed="false" title="自动巡游 (A)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M14.6 6.6A6.4 6.4 0 1 0 15 10"/><path d="M14.8 2.8v4h-4"/><path d="M9 6.4 12 9l-3 2.6V6.4Z" fill="currentColor" stroke="none"/></svg>
+          <span>自动巡游</span><kbd>A</kbd>
+        </button>
+        <button type="button" class="dock-btn is-on" id="btn-beams" aria-pressed="true" title="体积光束 (B)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v5M3.2 4.2l2.6 3.2M14.8 4.2l-2.6 3.2"/><path d="M5.8 14.8h6.4L9 7.6l-3.2 7.2Z"/></svg>
+          <span>体积光束</span><kbd>B</kbd>
+        </button>
+        <button type="button" class="dock-btn" id="btn-immersive" title="隐藏 / 显示界面 (H)">
+          <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1.8 9S4.5 4.2 9 4.2 16.2 9 16.2 9 13.5 13.8 9 13.8 1.8 9 1.8 9Z"/><circle cx="9" cy="9" r="2.1"/></svg>
+          <span>沉浸模式</span><kbd>H</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 底部信息 -->
+    <footer class="bottombar">
+      <div class="hint glass">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="4.5" y="1.8" width="9" height="14.4" rx="4.5"/><path d="M9 4.8v3.2"/></svg>
+        <span>拖拽旋转</span><i>·</i><span>滚轮缩放</span><i>·</i><span>右键平移</span>
+      </div>
+      <div class="view-readout" aria-live="polite">
+        <span class="readout-index" id="view-index">01</span>
+        <i aria-hidden="true"></i>
+        <span class="readout-name" id="view-name">FRONT VIEW</span>
+        <span class="readout-cn" id="view-cn">正视图</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="immersive-exit" id="immersive-exit">
+      <button type="button" class="glass" id="btn-show-ui">显示界面 <kbd>H</kbd></button>
+    </div>
+
+    <!-- 加载层 -->
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-glow" aria-hidden="true"></div>
+      <div class="loader-inner">
+        <div class="loader-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 56" fill="none">
+            <defs>
+              <linearGradient id="loader-grad" x1="8" y1="8" x2="92" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#8ff4ff" /><stop offset=".5" stop-color="#4aa8ff" /><stop offset="1" stop-color="#9b7bff" />
+              </linearGradient>
+            </defs>
+            <path class="loader-loop" d="M50 28C63 7 91 9 91 28S63 49 50 28 9 7 9 28s28 21 41 0Z" stroke="url(#loader-grad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="loader-name">VirtualStage</div>
+        <div class="loader-sub">VIRTUAL AUDITORIUM · 3D VENUE</div>
+        <div class="loader-track"><span id="loader-bar"></span></div>
+        <div class="loader-meta"><span id="loader-text">正在构建虚拟会场</span><span id="loader-pct">0%</span></div>
+      </div>
+    </div>
+
+    <noscript>
+      <div class="noscript">此 3D 会场需要启用 JavaScript 与 WebGL 才能运行。</div>
+    </noscript>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
